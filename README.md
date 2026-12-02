@@ -1,25 +1,43 @@
 # Company Indicator
 
-Shows the **Company selected in Session Defaults** in the Frappe / ERPNext desk navbar, so you always
-know which company you are working on when a site has more than one.
+Makes the **active company** impossible to miss in Frappe / ERPNext, for sites with more than one company.
+Works on Frappe **v15 and v16**, with or without ERPNext. Display only: it changes no data, no doctype and no permission.
 
-- Works on Frappe **v15 and v16**, with or without ERPNext.
-- Click the badge to open the Session Defaults dialog and switch company.
-- v15: shown in the top navbar. v16 has no top navbar, so it is shown in each page header (next to the page actions).
-- The navbar is flex based, so the badge sits on the right in LTR languages and on the left in RTL ones.
-- If a navbar list cannot be found, a small floating badge is shown in the bottom corner instead.
+## What you get
+
+1. **Company badge in the header** – the Company chosen in Session Defaults, each company in its own colour.
+   Click it to open Session Defaults and switch company.
+2. **Quick language switch** – a button next to the badge toggles **Arabic <-> English** in one click
+   (no trip to Settings). The page reloads in the new language, RTL included.
+3. **Company on every form that has one** (Journal Entry, invoices, payments, ...):
+   - the Company field is highlighted;
+   - a banner above the form shows the document's company;
+   - if the document belongs to a company other than your session company, the banner turns orange and says so.
+
+Where the badge sits: v15 top navbar; v16 has no top navbar, so it sits in each page header next to the page
+actions. If neither is found, a small floating badge is used. It follows the language direction (right in LTR,
+left in RTL).
 
 ## Install
 
 ```bash
-bench get-app https://github.com/<your-user>/company_indicator
+bench get-app https://github.com/Mhossam-a/Company-indicator
 bench --site <site> install-app company_indicator
 bench build --app company_indicator
 ```
 
-On Frappe Cloud: add the repo as an app, deploy, then hard refresh the browser (`Ctrl+Shift+R`).
+On Frappe Cloud: add the repo as an app, deploy, install on the site, then hard refresh (`Ctrl+Shift+R`).
 
 ## Notes
 
-The badge reads `Company` from your user defaults (what Session Defaults saves), falling back to the
-system default company. If you have not picked a company in Session Defaults, the system default is shown.
+- The language switch only sets the **current user's** language (same idea as Frappe's own theme switch).
+  Both `ar` and `en` must exist and be enabled in the **Language** list, otherwise you get a clear error.
+- The badge reads `Company` from your user defaults (what Session Defaults saves), falling back to the
+  system default company.
+- Forms: only a field named `company` that links to the **Company** doctype is treated as the company field.
+
+## Tests
+
+`company_indicator/tests/test_api.py` covers the language rule and the whitelisted method with a fake `frappe`
+(no bench needed). The header, banner and language button were checked in a browser harness with a stubbed
+`frappe` (LTR, RTL, dark mode, error path). Doctype-free, so there is nothing to migrate.
